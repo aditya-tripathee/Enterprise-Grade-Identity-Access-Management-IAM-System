@@ -7,7 +7,7 @@ import bcrypt from "bcryptjs";
 import crypto from "crypto";
 import { getLoginOtpEmailHtml, getVerifyEmailHtml } from "../config/htmlTemplate.js";
 import sendEMail from "../config/Email.js";
-import generateToken from "../config/generateToken.js";
+import generateToken, { verifyRefreshToken } from "../config/generateToken.js";
 
 
 export const register = TryCatch(async (req, res) => {
@@ -166,5 +166,24 @@ export const verifyLogin = TryCatch(async (req, res) => {
 export const getMyProfile = TryCatch(async (req, res) => {
     const user = req.user;
     return res.status(200).json({ message: "User fetched successfully", user });
+});
+
+export const refreshToken = TryCatch(async(req , res)=>{
+    const refreshToken = req.cookies.refreshToken;
+    if(!refreshToken){
+        return res.status(401).json({success:false, message:"Unauthorized"})
+    };
+
+    const decodedToken = await verifyRefreshToken(refreshToken);
+    if(!decodedToken){
+        return res.status(403).json({message:" Forbidden , invalid token"})
+    }
+
+    const user = await User.findById(decodedToken.id);
+    if(!user){
+        return res.status(404).json({message:"User Not Found"})
+    };
+    const token = await generateToken(user._id, res);
+    res.status(200).json({ message: "User login successfully", token, user: { name: user.name, email: user.email } });
 });
 
