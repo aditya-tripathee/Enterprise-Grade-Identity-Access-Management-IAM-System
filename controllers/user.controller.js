@@ -157,7 +157,14 @@ export const verifyLogin = TryCatch(async (req, res) => {
         return res.status(404).json({message:"User Not Found"})
     };
 
-    const tokenData = await generateToken(user._id, res);
-    res.status(200).json({ message: "User login successfully", tokenData, user: { name: user.name, email: user.email } });
+    const token = await generateToken(user._id, res);
+    res.status(200).json({ message: "User login successfully", token, user: { name: user.name, email: user.email } });
 
 });
+
+
+export const getMyProfile = TryCatch(async (req, res) => {
+    const user = req.user;
+    return res.status(200).json({ message: "User fetched successfully", user });
+});
+
